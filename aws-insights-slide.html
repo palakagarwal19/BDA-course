@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AWS Architecture – Amazon Recommendation System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  body{
+    font-family:'Inter',sans-serif;
+    background:#0a0e14;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding:16px;
+  }
+
+  /* ═══════════════════════════════════════
+     SLIDE  1280 × 720
+  ═══════════════════════════════════════ */
+  .slide{
+    width:1280px;
+    height:720px;
+    background:#0d1117;
+    border-radius:10px;
+    overflow:hidden;
+    position:relative;
+    box-shadow:0 32px 80px rgba(0,0,0,.7);
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* top accent */
+  .accent-bar{
+    height:4px;
+    background:linear-gradient(90deg,#FF9900 0%,#FF6B00 30%,#232F3E 60%,#1a6faf 100%);
+    flex-shrink:0;
+  }
+
+  /* ── HEADER ── */
+  .hdr{
+    background:linear-gradient(90deg,#232F3E 0%,#1a2535 100%);
+    padding:12px 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid #2d3a4a;
+    flex-shrink:0;
+  }
+
+  .hdr-left{display:flex;align-items:center;gap:14px;}
+
+  /* AWS logo text */
+  .aws-logo{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .aws-logo .box{
+    background:#FF9900;
+    color:#232F3E;
+    font-weight:900;
+    font-size:13px;
+    padding:3px 7px;
+    border-radius:3px;
+    letter-spacing:.5px;
+  }
+  .aws-logo .wordmark{
+    color:#ffffff;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:.3px;
+  }
+  .aws-logo .wordmark span{color:#FF9900;}
+
+  .vline{width:1px;height:26px;background:#3a4a5a;}
+
+  .hdr-title h1{font-size:15px;font-weight:700;color:#fff;letter-spacing:.2px;}
+  .hdr-title p{font-size:10px;color:#7a8fa6;margin-top:1px;}
+
+  .hdr-right{display:flex;gap:8px;align-items:center;}
+
+  .chip{
+    font-size:9px;font-weight:700;
+    padding:3px 9px;border-radius:12px;
+    letter-spacing:.6px;text-transform:uppercase;
+  }
+  .chip-orange{background:rgba(255,153,0,.15);border:1px solid rgba(255,153,0,.4);color:#FF9900;}
+  .chip-blue  {background:rgba(26,111,175,.2); border:1px solid rgba(26,111,175,.5);color:#5ab4f5;}
+  .chip-green {background:rgba(0,168,107,.15); border:1px solid rgba(0,168,107,.4);color:#00c97a;}
+
+  /* ── MAIN GRID ── */
+  .main{
+    flex:1;
+    display:grid;
+    grid-template-columns:200px 1fr 210px;
+    gap:1px;
+    background:#1a2535;
+    overflow:hidden;
+  }
+
+  /* ── PANELS ── */
+  .panel{
+    background:#0d1117;
+    padding:14px 16px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .panel-title{
+    font-size:9px;font-weight:700;
+    letter-spacing:1.2px;text-transform:uppercase;
+    display:flex;align-items:center;gap:6px;
+  }
+  .panel-title .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+  /* ── LEFT: SERVICES LIST ── */
+  .left-panel{border-right:1px solid #1e2d3d;}
+
+  .svc-group{display:flex;flex-direction:column;gap:5px;}
+
+  .svc-group-label{
+    font-size:8px;font-weight:700;color:#4a5a6a;
+    letter-spacing:1px;text-transform:uppercase;
+    padding-bottom:3px;
+    border-bottom:1px solid #1e2d3d;
+  }
+
+  .svc-item{
+    display:flex;align-items:center;gap:8px;
+    background:#111820;
+    border:1px solid #1e2d3d;
+    border-radius:6px;
+    padding:6px 8px;
+    cursor:default;
+    transition:border-color .2s;
+  }
+  .svc-item:hover{border-color:#FF9900;}
+
+  .svc-icon{
+    width:26px;height:26px;border-radius:5px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:13px;flex-shrink:0;
+  }
+
+  .svc-info .svc-name{font-size:10px;font-weight:600;color:#d0dce8;}
+  .svc-info .svc-desc{font-size:8px;color:#4a5a6a;margin-top:1px;}
+
+  /* ── CENTRE: ARCHITECTURE DIAGRAM ── */
+  .centre-panel{padding:12px 20px;}
+
+  .arch{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  /* tier row */
+  .tier{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+
+  .tier-label{
+    font-size:8px;font-weight:700;color:#4a5a6a;
+    letter-spacing:.8px;text-transform:uppercase;
+    width:52px;flex-shrink:0;text-align:right;
+    padding-right:6px;
+    border-right:1px solid #1e2d3d;
+  }
+
+  .tier-nodes{
+    display:flex;align-items:center;gap:5px;flex:1;
+  }
+
+  .node{
+    display:flex;flex-direction:column;align-items:center;
+    gap:3px;
+    background:#111820;
+    border:1px solid #2a3a4a;
+    border-radius:7px;
+    padding:7px 10px;
+    min-width:72px;
+    position:relative;
+  }
+
+  .node.highlight{border-color:#FF9900;box-shadow:0 0 10px rgba(255,153,0,.15);}
+  .node.blue-hl  {border-color:#1a6faf;box-shadow:0 0 10px rgba(26,111,175,.15);}
+  .node.green-hl {border-color:#00a86b;box-shadow:0 0 10px rgba(0,168,107,.15);}
+
+  .node-icon{font-size:18px;line-height:1;}
+  .node-name{font-size:9px;font-weight:700;color:#d0dce8;text-align:center;line-height:1.2;}
+  .node-sub {font-size:7.5px;color:#4a5a6a;text-align:center;margin-top:1px;}
+
+  .node-badge{
+    position:absolute;top:-6px;right:-6px;
+    background:#FF9900;color:#232F3E;
+    font-size:7px;font-weight:800;
+    padding:1px 5px;border-radius:8px;
+    letter-spacing:.3px;
+  }
+  .node-badge.blue{background:#1a6faf;color:#fff;}
+  .node-badge.green{background:#00a86b;color:#fff;}
+
+  .arrow{
+    color:#3a4a5a;font-size:14px;flex-shrink:0;
+    display:flex;flex-direction:column;align-items:center;
+    gap:1px;
+  }
+  .arrow .a-label{font-size:7px;color:#3a4a5a;white-space:nowrap;}
+
+  .arrow-down{
+    display:flex;flex-direction:column;align-items:center;
+    color:#2a3a4a;font-size:11px;
+    margin:0 auto;
+    gap:1px;
+  }
+  .arrow-down .a-label{font-size:7px;color:#3a4a5a;}
+
+  /* data flow line */
+  .flow-line{
+    height:1px;
+    background:linear-gradient(90deg,transparent,#2a3a4a,transparent);
+    margin:2px 0;
+  }
+
+  /* ── RIGHT: METRICS ── */
+  .right-panel{border-left:1px solid #1e2d3d;}
+
+  .metric-card{
+    background:#111820;
+    border:1px solid #1e2d3d;
+    border-radius:7px;
+    padding:9px 11px;
+    display:flex;flex-direction:column;gap:2px;
+  }
+  .metric-card .mc-label{font-size:8px;color:#4a5a6a;font-weight:600;text-transform:uppercase;letter-spacing:.6px;}
+  .metric-card .mc-val  {font-size:20px;font-weight:800;color:#fff;line-height:1.1;}
+  .metric-card .mc-val .unit{font-size:11px;color:#4a5a6a;font-weight:500;}
+  .metric-card .mc-sub  {font-size:8px;color:#00c97a;font-weight:600;}
+
+  .cost-table{
+    background:#111820;
+    border:1px solid #1e2d3d;
+    border-radius:7px;
+    overflow:hidden;
+  }
+  .cost-table .ct-head{
+    background:#1a2535;
+    padding:5px 10px;
+    font-size:8px;font-weight:700;color:#7a8fa6;
+    letter-spacing:.8px;text-transform:uppercase;
+    display:grid;grid-template-columns:1fr auto;
+  }
+  .cost-row{
+    padding:5px 10px;
+    display:grid;grid-template-columns:1fr auto;
+    border-top:1px solid #1a2535;
+    align-items:center;
+  }
+  .cost-row .cr-name{font-size:9px;color:#c0ccd8;font-weight:500;}
+  .cost-row .cr-val {font-size:9px;color:#FF9900;font-weight:700;}
+  .cost-row .cr-val.free{color:#00c97a;}
+
+  /* ── FOOTER ── */
+  .footer{
+    background:#080d12;
+    border-top:1px solid #1a2535;
+    padding:6px 32px;
+    display:flex;align-items:center;justify-content:space-between;
+    flex-shrink:0;
+  }
+  .footer-left{font-size:8px;color:#2a3a4a;letter-spacing:.4px;}
+  .footer-mid{display:flex;gap:16px;}
+  .f-stat{display:flex;align-items:center;gap:5px;font-size:8px;color:#4a5a6a;}
+  .f-dot{width:5px;height:5px;border-radius:50%;background:#FF9900;}
+  .f-dot.b{background:#1a6faf;}
+  .f-dot.g{background:#00a86b;}
+  .footer-right{font-size:8px;color:#2a3a4a;}
+
+  /* glow */
+  .glow{
+    position:absolute;pointer-events:none;border-radius:50%;
+    filter:blur(40px);opacity:.4;
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+  <div class="accent-bar"></div>
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="aws-logo">
+        <div class="box">AWS</div>
+        <div class="wordmark">Amazon <span>Web Services</span></div>
+      </div>
+      <div class="vline"></div>
+      <div class="hdr-title">
+        <h1>Cloud Architecture — Amazon Product Recommendation System</h1>
+        <p>Serverless · Scalable · Managed ML · VIT Pune Big Data Analysis Project 2025–26</p>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="chip chip-green">● Serverless</div>
+      <div class="chip chip-blue">SageMaker ML</div>
+      <div class="chip chip-orange">AWS Well-Architected</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ── LEFT: AWS SERVICES ── -->
+    <div class="panel left-panel">
+      <div class="panel-title">
+        <div class="dot" style="background:#FF9900"></div>
+        <span style="color:#FF9900">AWS Services Used</span>
+      </div>
+
+      <div class="svc-group">
+        <div class="svc-group-label">Frontend</div>
+        <div class="svc-item">
+          <div class="svc-icon" style="background:#1a2535">☁️</div>
+          <div class="svc-info">
+            <div class="svc-name">CloudFront</div>
+            <div class="svc-desc">CDN + Edge caching</div>
+          </div>
+        </div>
+        <div class="svc-item">
+          <div class="svc-icon" style="background:#1a2535">🪣</div>
+          <div class="svc-info">
+            <div class="svc-name">S3</div>
+            <div class="svc-desc">React static hosting</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="svc-group">
+        <div class="svc-group-label">API Layer</div>
+        <div class="svc-item">
+          <div class="svc-icon" style="background:#1a2535">🔌</div>
+          <div class="svc-info">
+            <div class="svc-name">API Gateway</div>
+            <div class="svc-desc">REST endpoints</div>
+          </div>
+        </div>
+        <div class="svc-item">
+          <div class="svc-icon" style="background:#1a2535">λ</div>
+          <div class="svc-info">
+            <div class="svc-name">Lambda</div>
+            <div class="svc-desc">Serverless functions</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="svc-group">
+        <div class="svc-group-label">ML / Data</div>
+        <div class="svc-item">
+          <div class="svc-icon" style="background:#1a2535">🧠</div>
+          <div class="svc-info">
+            <div class="svc-name">SageMaker</div>
+            <div class="svc-desc">SVD model training</div>
+          </div>
+        </div>
+        <div class="svc-item">
+          <div class="svc-icon" style="background:#1a2535">🗄️</div>
+          <div class="svc-info">
+            <div class="svc-name">DynamoDB</div>
+            <div class="svc-desc">User interactions</div>
+          </div>
+        </div>
+        <div class="svc-item">
+          <div class="svc-icon" style="background:#1a2535">⚡</div>
+          <div class="svc-info">
+            <div class="svc-name">ElastiCache</div>
+            <div class="svc-desc">Redis rec cache</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="svc-group">
+        <div class="svc-group-label">Monitoring</div>
+        <div class="svc-item">
+          <div class="svc-icon" style="background:#1a2535">📊</div>
+          <div class="svc-info">
+            <div class="svc-name">CloudWatch</div>
+            <div class="svc-desc">Logs + metrics</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CENTRE: ARCHITECTURE DIAGRAM ── -->
+    <div class="panel centre-panel">
+      <div class="panel-title" style="margin-bottom:2px;">
+        <div class="dot" style="background:#1a6faf"></div>
+        <span style="color:#5ab4f5">Cloud Architecture Diagram</span>
+      </div>
+
+      <div class="arch">
+
+        <!-- TIER 1: USER -->
+        <div class="tier">
+          <div class="tier-label">Users</div>
+          <div class="tier-nodes">
+            <div class="node">
+              <div class="node-icon">💻</div>
+              <div class="node-name">Browser</div>
+              <div class="node-sub">React SPA</div>
+            </div>
+            <div class="node">
+              <div class="node-icon">📱</div>
+              <div class="node-name">Mobile</div>
+              <div class="node-sub">React Native</div>
+            </div>
+            <div class="arrow">
+              <span>→</span>
+              <span class="a-label">HTTPS</span>
+            </div>
+            <div class="node highlight">
+              <div class="node-badge">CDN</div>
+              <div class="node-icon">☁️</div>
+              <div class="node-name">CloudFront</div>
+              <div class="node-sub">Edge · Global</div>
+            </div>
+            <div class="arrow">
+              <span>→</span>
+              <span class="a-label">Origin</span>
+            </div>
+            <div class="node">
+              <div class="node-icon">🪣</div>
+              <div class="node-name">S3 Bucket</div>
+              <div class="node-sub">Static Assets</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="arrow-down">
+          <span>↓</span>
+          <span class="a-label">API Calls</span>
+        </div>
+
+        <!-- TIER 2: API -->
+        <div class="tier">
+          <div class="tier-label">API</div>
+          <div class="tier-nodes">
+            <div class="node highlight">
+              <div class="node-badge">REST</div>
+              <div class="node-icon">🔌</div>
+              <div class="node-name">API Gateway</div>
+              <div class="node-sub">Auth · Rate Limit</div>
+            </div>
+            <div class="arrow">
+              <span>→</span>
+              <span class="a-label">Invoke</span>
+            </div>
+            <div class="node blue-hl">
+              <div class="node-badge blue">λ</div>
+              <div class="node-icon">⚡</div>
+              <div class="node-name">Lambda</div>
+              <div class="node-sub">/recommend</div>
+            </div>
+            <div class="node blue-hl">
+              <div class="node-icon">⚡</div>
+              <div class="node-name">Lambda</div>
+              <div class="node-sub">/popular</div>
+            </div>
+            <div class="node blue-hl">
+              <div class="node-icon">⚡</div>
+              <div class="node-name">Lambda</div>
+              <div class="node-sub">/search</div>
+            </div>
+            <div class="arrow">
+              <span>→</span>
+              <span class="a-label">Check</span>
+            </div>
+            <div class="node green-hl">
+              <div class="node-badge green">Cache</div>
+              <div class="node-icon">⚡</div>
+              <div class="node-name">ElastiCache</div>
+              <div class="node-sub">Redis · TTL 1h</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="arrow-down">
+          <span>↓</span>
+          <span class="a-label">Read / Write</span>
+        </div>
+
+        <!-- TIER 3: ML + DATA -->
+        <div class="tier">
+          <div class="tier-label">ML / Data</div>
+          <div class="tier-nodes">
+            <div class="node highlight">
+              <div class="node-badge">ML</div>
+              <div class="node-icon">🧠</div>
+              <div class="node-name">SageMaker</div>
+              <div class="node-sub">SVD · TF-IDF</div>
+            </div>
+            <div class="arrow">
+              <span>↔</span>
+              <span class="a-label">Model I/O</span>
+            </div>
+            <div class="node">
+              <div class="node-icon">🪣</div>
+              <div class="node-name">S3</div>
+              <div class="node-sub">Model Artifacts</div>
+            </div>
+            <div class="arrow">
+              <span>↔</span>
+              <span class="a-label">Interactions</span>
+            </div>
+            <div class="node blue-hl">
+              <div class="node-icon">🗄️</div>
+              <div class="node-name">DynamoDB</div>
+              <div class="node-sub">Users · Products</div>
+            </div>
+            <div class="arrow">
+              <span>→</span>
+              <span class="a-label">ETL</span>
+            </div>
+            <div class="node">
+              <div class="node-icon">🔄</div>
+              <div class="node-name">Glue + Athena</div>
+              <div class="node-sub">Batch Retrain</div>
+            </div>
+            <div class="arrow">
+              <span>→</span>
+              <span class="a-label">Logs</span>
+            </div>
+            <div class="node">
+              <div class="node-icon">📊</div>
+              <div class="node-name">CloudWatch</div>
+              <div class="node-sub">Metrics · Alerts</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-line"></div>
+
+        <!-- TIER 4: SECURITY -->
+        <div class="tier">
+          <div class="tier-label">Security</div>
+          <div class="tier-nodes">
+            <div class="node">
+              <div class="node-icon">🔐</div>
+              <div class="node-name">IAM</div>
+              <div class="node-sub">Roles · Policies</div>
+            </div>
+            <div class="node">
+              <div class="node-icon">🛡️</div>
+              <div class="node-name">WAF</div>
+              <div class="node-sub">DDoS Protection</div>
+            </div>
+            <div class="node">
+              <div class="node-icon">🔑</div>
+              <div class="node-name">Cognito</div>
+              <div class="node-sub">User Auth</div>
+            </div>
+            <div class="node">
+              <div class="node-icon">🔒</div>
+              <div class="node-name">KMS</div>
+              <div class="node-sub">Data Encryption</div>
+            </div>
+            <div class="node">
+              <div class="node-icon">🌐</div>
+              <div class="node-name">VPC</div>
+              <div class="node-sub">Private Network</div>
+            </div>
+            <div class="node">
+              <div class="node-icon">📋</div>
+              <div class="node-name">CloudTrail</div>
+              <div class="node-sub">Audit Logs</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── RIGHT: METRICS + COST ── -->
+    <div class="panel right-panel">
+      <div class="panel-title">
+        <div class="dot" style="background:#00a86b"></div>
+        <span style="color:#00c97a">Performance &amp; Cost</span>
+      </div>
+
+      <div class="metric-card">
+        <div class="mc-label">API Latency (p99)</div>
+        <div class="mc-val">&lt;120<span class="unit"> ms</span></div>
+        <div class="mc-sub">↑ ElastiCache hit rate 94%</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="mc-label">Concurrent Users</div>
+        <div class="mc-val">10K<span class="unit">+</span></div>
+        <div class="mc-sub">↑ Lambda auto-scales</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="mc-label">Model Retrain Cycle</div>
+        <div class="mc-val">24<span class="unit"> hrs</span></div>
+        <div class="mc-sub">↑ Glue ETL + SageMaker</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="mc-label">Availability SLA</div>
+        <div class="mc-val">99.9<span class="unit">%</span></div>
+        <div class="mc-sub">↑ Multi-AZ DynamoDB</div>
+      </div>
+
+      <div class="cost-table">
+        <div class="ct-head">
+          <span>Service</span><span>Est. / mo</span>
+        </div>
+        <div class="cost-row">
+          <span class="cr-name">S3 + CloudFront</span>
+          <span class="cr-val">~$2</span>
+        </div>
+        <div class="cost-row">
+          <span class="cr-name">API Gateway</span>
+          <span class="cr-val">~$3</span>
+        </div>
+        <div class="cost-row">
+          <span class="cr-name">Lambda (1M req)</span>
+          <span class="cr-val free">Free tier</span>
+        </div>
+        <div class="cost-row">
+          <span class="cr-name">DynamoDB</span>
+          <span class="cr-val free">Free tier</span>
+        </div>
+        <div class="cost-row">
+          <span class="cr-name">SageMaker (ml.t3)</span>
+          <span class="cr-val">~$15</span>
+        </div>
+        <div class="cost-row">
+          <span class="cr-name">ElastiCache (t3)</span>
+          <span class="cr-val">~$12</span>
+        </div>
+        <div class="cost-row" style="background:#1a2535;">
+          <span class="cr-name" style="font-weight:700;color:#fff;">Total Estimate</span>
+          <span class="cr-val" style="color:#FF9900;font-size:11px;">~$32/mo</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-left">VISHWAKARMA INSTITUTE OF TECHNOLOGY, PUNE · BIG DATA ANALYSIS · 2025–26</div>
+    <div class="footer-mid">
+      <div class="f-stat"><div class="f-dot"></div>CloudFront + S3 Frontend</div>
+      <div class="f-stat"><div class="f-dot b"></div>Lambda + API Gateway</div>
+      <div class="f-stat"><div class="f-dot g"></div>SageMaker SVD + TF-IDF</div>
+      <div class="f-stat"><div class="f-dot" style="background:#7c3aed"></div>DynamoDB + ElastiCache</div>
+    </div>
+    <div class="footer-right">GUIDE: PROF. MRS. M.E. SANAP · HOD: PROF. DR. SUNIL SANGVE</div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,136 @@
+# ══════════════════════════════════════════
+#  AWS CREDENTIALS & KEYS  ← CRITICAL
+# ══════════════════════════════════════════
+*.pem
+*.key
+*.p12
+*.pfx
+.aws/
+aws-credentials
+credentials
+
+# ══════════════════════════════════════════
+#  ENVIRONMENT & SECRETS
+# ══════════════════════════════════════════
+.env
+.env.*
+.env.local
+.env.production
+.env.development
+*.secret
+secrets.json
+config.local.*
+
+# ══════════════════════════════════════════
+#  PYTHON BACKEND
+# ══════════════════════════════════════════
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+.Python
+
+# Virtual environments
+venv/
+env/
+.venv/
+ENV/
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+*.egg
+.eggs/
+
+# Jupyter notebooks checkpoints
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+
+# mypy
+.mypy_cache/
+
+# ══════════════════════════════════════════
+#  REACT / NODE FRONTEND
+# ══════════════════════════════════════════
+node_modules/
+amazon-recommender/frontend/node_modules/
+
+# Vite build output
+amazon-recommender/frontend/dist/
+amazon-recommender/frontend/.vite/
+amazon-recommender/frontend/.vite-temp/
+
+# npm / yarn logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# ══════════════════════════════════════════
+#  DATA FILES  (large / sensitive)
+# ══════════════════════════════════════════
+data/*.csv
+data/*.json
+data/*.parquet
+data/*.xlsx
+*.csv
+*.parquet
+
+# ══════════════════════════════════════════
+#  ML MODEL ARTIFACTS
+# ══════════════════════════════════════════
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.hdf5
+*.pt
+*.pth
+*.onnx
+models/
+
+# ══════════════════════════════════════════
+#  OS FILES
+# ══════════════════════════════════════════
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# ══════════════════════════════════════════
+#  EDITOR / IDE
+# ══════════════════════════════════════════
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# ══════════════════════════════════════════
+#  LOGS
+# ══════════════════════════════════════════
+*.log
+logs/
+*.out
+
+# ══════════════════════════════════════════
+#  MISC
+# ══════════════════════════════════════════
+*.zip
+*.tar.gz
+*.rar
+.cache/
+tmp/
+temp/

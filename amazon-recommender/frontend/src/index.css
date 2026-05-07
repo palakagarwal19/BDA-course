@@ -1,0 +1,33 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --orange: #ff9900;
+  --dark: #131921;
+  --mid: #232f3e;
+  --light-bg: #f3f3f3;
+  --white: #ffffff;
+  --text: #0f1111;
+  --muted: #565959;
+  --border: #ddd;
+  --star: #f0a500;
+  --radius: 8px;
+}
+
+body {
+  font-family: 'Amazon Ember', Arial, sans-serif;
+  background: var(--light-bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+a { color: inherit; text-decoration: none; }
+
+button {
+  cursor: pointer;
+  border: none;
+  font-family: inherit;
+}
+
+input, select {
+  font-family: inherit;
+}
